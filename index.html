@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="theme-color" content="#f5f1ea"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png"/>
+<title>lull · detox</title>
+<style>
+  :root{
+    --bg:#f5f1ea;        /* warm off-white */
+    --card:#fffdf9;
+    --ink:#2a2a28;
+    --mute:#8a8680;
+    --line:#e7e1d6;
+    --accent:#6b8a7a;    /* sage */
+    --accent-soft:#dfe7e1;
+    --warn:#c2876b;      /* terracotta */
+    --danger:#a85c4d;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;
+    font-size:16px;line-height:1.5;letter-spacing:.1px;
+    -webkit-font-smoothing:antialiased}
+  body{min-height:100vh;min-height:100dvh}
+  .app{max-width:430px;margin:0 auto;
+    padding:env(safe-area-inset-top) 20px calc(96px + env(safe-area-inset-bottom)) 20px}
+  header{padding:24px 0 8px}
+  .brand{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--mute);font-weight:500}
+  h1{font-size:26px;font-weight:500;margin:4px 0 18px;letter-spacing:-.3px}
+  h2{font-size:11px;font-weight:600;margin:24px 0 10px;color:var(--mute);
+    text-transform:uppercase;letter-spacing:2px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:20px;margin-bottom:12px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .label{color:var(--mute);font-size:13px}
+  .mono{font-feature-settings:"tnum" 1}
+
+  /* buttons */
+  .btn{display:block;width:100%;background:var(--ink);color:var(--card);
+    border:0;border-radius:14px;padding:16px;font-size:15px;font-weight:500;
+    cursor:pointer;font-family:inherit;letter-spacing:.2px;min-height:52px}
+  .btn:active{opacity:.85}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn.soft{background:var(--accent-soft);color:var(--ink)}
+  .btn.warn{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+
+  .pill{display:inline-block;background:var(--accent-soft);color:var(--ink);
+    border-radius:999px;padding:4px 10px;font-size:12px;letter-spacing:.3px}
+
+  /* countdown */
+  .countdown{font-size:44px;font-weight:300;text-align:center;letter-spacing:-1px;margin:14px 0 4px;color:var(--ink)}
+  .countdown small{font-size:14px;color:var(--mute);font-weight:400;letter-spacing:1px;margin-left:6px}
+  .sub{text-align:center;color:var(--mute);font-size:13px;letter-spacing:.5px}
+
+  /* progress */
+  .progress{background:var(--line);border-radius:999px;height:6px;overflow:hidden;margin:16px 0 6px}
+  .progress>div{background:var(--accent);height:100%;transition:width .6s}
+
+  /* member rows */
+  .member{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+  .member:first-child{border-top:0}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--accent-soft);
+    display:flex;align-items:center;justify-content:center;font-weight:500;color:var(--ink);font-size:15px}
+  .mname{flex:1;font-size:15px}
+  .mstatus{font-size:12px;color:var(--mute)}
+
+  /* apps */
+  .app-item{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+  .app-item:first-child{border-top:0}
+  .app-icon{width:38px;height:38px;border-radius:10px;background:var(--accent-soft);
+    display:flex;align-items:center;justify-content:center;font-size:18px}
+  .switch{width:46px;height:28px;background:var(--line);border-radius:14px;position:relative;
+    cursor:pointer;transition:background .2s;flex-shrink:0}
+  .switch.on{background:var(--accent)}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;
+    background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .switch.on::after{left:21px}
+
+  /* pet */
+  .pet-wrap{text-align:center;padding:8px 0 16px}
+  .pet{font-size:96px;line-height:1;margin:8px 0 4px;transition:transform .8s ease}
+  .petname{font-size:18px;font-weight:500}
+  .petmsg{color:var(--mute);font-size:14px;margin-top:8px;font-style:italic}
+
+  /* code */
+  .code{font-family:"SF Mono",ui-monospace,monospace;font-size:22px;letter-spacing:6px;
+    text-align:center;padding:18px;background:var(--bg);border-radius:12px;font-weight:500}
+
+  /* input */
+  .input{width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--line);
+    background:var(--bg);color:var(--ink);font-size:15px;margin-bottom:10px;
+    font-family:inherit;min-height:50px;-webkit-appearance:none}
+  .input:focus{outline:0;border-color:var(--accent)}
+
+  /* tabs */
+  .tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(255,253,249,.92);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border-top:1px solid var(--line);
+    padding:10px 0 calc(10px + env(safe-area-inset-bottom));
+    display:flex;justify-content:space-around;z-index:10}
+  .tab{background:none;border:0;color:var(--mute);font-size:11px;cursor:pointer;
+    padding:6px 10px;font-family:inherit;letter-spacing:1px;text-transform:uppercase;
+    display:flex;flex-direction:column;align-items:center;gap:2px;min-width:60px}
+  .tab .ico{font-size:18px}
+  .tab.active{color:var(--ink)}
+
+  .hidden{display:none}
+  .toast{position:fixed;bottom:calc(100px + env(safe-area-inset-bottom));left:50%;
+    transform:translateX(-50%);background:var(--ink);color:var(--card);
+    padding:12px 20px;border-radius:999px;font-size:14px;opacity:0;
+    transition:opacity .25s;pointer-events:none;z-index:20;max-width:300px;text-align:center}
+  .toast.show{opacity:1}
+
+  .phase{display:flex;justify-content:space-between;padding:8px 0;font-size:14px}
+  .phase span:last-child{color:var(--mute);font-size:12px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HOME -->
+<section id="home">
+  <header>
+    <div class="brand">lull</div>
+    <h1>Gemeinsam ruhen.</h1>
+  </header>
+
+  <div class="card">
+    <div class="row">
+      <span class="pill">Sommer-Detox</span>
+      <span class="label">4 Mitglieder</span>
+    </div>
+    <div class="countdown mono"><span id="countdown">—</span></div>
+    <div class="sub" id="subtxt">verbleibend</div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="row"><span class="label" id="streak">Tag 0 / 7</span><span class="label" id="endDate"></span></div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <div style="font-weight:500">App-Sperre</div>
+        <div class="label" id="blockStatus">aktiv für alle</div>
+      </div>
+      <span class="pill" style="background:var(--accent);color:#fff">an</span>
+    </div>
+  </div>
+
+  <h2>Notfall</h2>
+  <div class="card">
+    <div class="label" style="margin-bottom:14px">Sperre kann nur mit Mehrheit der Crew aufgehoben werden.</div>
+    <button class="btn warn" onclick="emergency()">Notfall-Abstimmung starten</button>
+  </div>
+
+  <h2>Eure Crew</h2>
+  <div class="card" id="members"></div>
+</section>
+
+<!-- PET -->
+<section id="pet" class="hidden">
+  <header><div class="brand">begleiter</div><h1>Detoxi</h1></header>
+  <div class="card pet-wrap">
+    <div class="pet" id="petEmoji">🥚</div>
+    <div class="petname" id="petName">Ein stilles Ei</div>
+    <div class="progress" style="margin:18px 0 6px"><div id="petBar"></div></div>
+    <div class="label mono" id="petStage">0%</div>
+    <div class="petmsg" id="petMsg">Bleibt ruhig — Detoxi wartet mit euch.</div>
+  </div>
+
+  <h2>Phasen</h2>
+  <div class="card">
+    <div class="phase"><span>🥚 Ei</span><span>0–20%</span></div>
+    <div class="phase"><span>🐣 Schlupf</span><span>20–40%</span></div>
+    <div class="phase"><span>🐥 Küken</span><span>40–60%</span></div>
+    <div class="phase"><span>🦆 Erwachsen</span><span>60–90%</span></div>
+    <div class="phase"><span>👶 Neues Leben</span><span>90–100%</span></div>
+  </div>
+</section>
+
+<!-- APPS -->
+<section id="apps" class="hidden">
+  <header><div class="brand">sperre</div><h1>App-Liste</h1></header>
+  <p class="label" style="margin:0 0 16px">Gemeinsam gewählt. Änderungen brauchen die Crew.</p>
+  <div class="card" id="appList"></div>
+  <button class="btn ghost" onclick="toast('Vorschlag an die Crew gesendet')">App vorschlagen</button>
+</section>
+
+<!-- GROUP -->
+<section id="group" class="hidden">
+  <header><div class="brand">crew</div><h1>Gruppe</h1></header>
+
+  <h2>Einladen</h2>
+  <div class="card">
+    <div class="code">DETOX 7K2A</div>
+    <div style="height:12px"></div>
+    <button class="btn soft" onclick="share()">Code teilen</button>
+  </div>
+
+  <h2>Neue Gruppe</h2>
+  <div class="card">
+    <input class="input" placeholder="Gruppenname"/>
+    <input class="input" placeholder="Dauer in Tagen" type="number" inputmode="numeric" value="7"/>
+    <button class="btn" onclick="toast('Gruppe erstellt')">Erstellen</button>
+  </div>
+
+  <h2>Beitreten</h2>
+  <div class="card">
+    <input class="input" placeholder="Einladungscode"/>
+    <button class="btn ghost" onclick="toast('Beigetreten')">Beitreten</button>
+  </div>
+</section>
+
+</div>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="home" onclick="show('home')"><span class="ico">◐</span>Heim</button>
+  <button class="tab" data-tab="pet" onclick="show('pet')"><span class="ico">○</span>Pet</button>
+  <button class="tab" data-tab="apps" onclick="show('apps')"><span class="ico">▢</span>Sperre</button>
+  <button class="tab" data-tab="group" onclick="show('group')"><span class="ico">△</span>Crew</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const start = Date.now() - 3.2*86400000;
+const total = 7*86400000;
+const members = [
+  {n:"Tarik",s:"ruhig · Tag 3"},
+  {n:"Mia",s:"stark · 0 Slips"},
+  {n:"Jonas",s:"wankend"},
+  {n:"Lena",s:"konzentriert"}
+];
+const apps = [
+  {n:"Instagram",i:"📷",on:true},
+  {n:"TikTok",i:"🎵",on:true},
+  {n:"YouTube",i:"▶︎",on:true},
+  {n:"X / Twitter",i:"𝕏",on:false},
+  {n:"Reddit",i:"r",on:true},
+  {n:"Netflix",i:"N",on:false}
+];
+
+function show(id){
+  ["home","pet","apps","group"].forEach(s=>document.getElementById(s).classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));
+  window.scrollTo({top:0,behavior:"instant"});
+}
+
+function fmt(ms){
+  const d=Math.floor(ms/86400000), h=Math.floor(ms%86400000/3600000), m=Math.floor(ms%3600000/60000);
+  return `${d}<small>T</small> ${h}<small>h</small> ${m}<small>m</small>`;
+}
+
+function tick(){
+  const elapsed = Date.now()-start;
+  const left = Math.max(0,total-elapsed);
+  const pct = Math.min(100, elapsed/total*100);
+  document.getElementById("countdown").innerHTML = fmt(left);
+  document.getElementById("bar").style.width = pct+"%";
+  document.getElementById("streak").textContent = `Tag ${Math.floor(elapsed/86400000)+1} / 7`;
+  document.getElementById("endDate").textContent = "Ende " + new Date(start+total).toLocaleDateString("de",{day:"numeric",month:"short"});
+  document.getElementById("petBar").style.width = pct+"%";
+  document.getElementById("petStage").textContent = pct.toFixed(0)+"%";
+  let e="🥚",n="Ein stilles Ei",msg="Bleibt ruhig — Detoxi wartet mit euch.";
+  if(pct>=20){e="🐣";n="Detoxi schlüpft";msg="Es beginnt zu leben.";}
+  if(pct>=40){e="🐥";n="Detoxi, das Küken";msg="Wachstum braucht Stille.";}
+  if(pct>=60){e="🦆";n="Detoxi, erwachsen";msg="Fast am Ziel.";}
+  if(pct>=90){e="🦆👶";n="Ein neues Leben";msg="Detoxi hat ein Baby bekommen.";}
+  document.getElementById("petEmoji").textContent = e;
+  document.getElementById("petName").textContent = n;
+  document.getElementById("petMsg").textContent = msg;
+}
+
+function renderMembers(){
+  document.getElementById("members").innerHTML = members.map(m=>`
+    <div class="member">
+      <div class="avatar">${m.n[0]}</div>
+      <div class="mname">${m.n}<div class="mstatus">${m.s}</div></div>
+    </div>`).join("");
+}
+function renderApps(){
+  document.getElementById("appList").innerHTML = apps.map((a,i)=>`
+    <div class="app-item">
+      <div class="app-icon">${a.i}</div>
+      <div style="flex:1">${a.n}</div>
+      <div class="switch ${a.on?'on':''}" onclick="toggle(${i})"></div>
+    </div>`).join("");
+}
+function toggle(i){apps[i].on=!apps[i].on;renderApps();toast("Abstimmung läuft");}
+function emergency(){
+  if(confirm("Notfall-Abstimmung starten? Die Crew wird benachrichtigt."))
+    toast("Anfrage gesendet · 1 von 4 Stimmen");
+}
+function share(){
+  if(navigator.share) navigator.share({title:"lull",text:"Mach mit bei unserem Detox: DETOX-7K2A"}).catch(()=>{});
+  else toast("Code kopiert");
+}
+function toast(t){
+  const el=document.getElementById("toast");el.textContent=t;el.classList.add("show");
+  clearTimeout(window._t);window._t=setTimeout(()=>el.classList.remove("show"),1800);
+}
+
+renderMembers();renderApps();tick();setInterval(tick,30000);
+
+// PWA: Service Worker registrieren
+if("serviceWorker" in navigator){
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
